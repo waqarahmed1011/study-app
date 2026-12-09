@@ -43,6 +43,12 @@ export interface AIProvider {
 
 let cached: AIProvider | null = null;
 
+// Keys pasted into a dashboard often pick up stray quotes, spaces or a newline,
+// which Google rejects as "API key not valid".
+export function cleanKey(raw: string) {
+  return raw.trim().replace(/^["']+|["']+$/g, "").trim();
+}
+
 export async function getAI(): Promise<AIProvider> {
   if (cached) return cached;
   const forced = process.env.AI_PROVIDER;
@@ -51,7 +57,7 @@ export async function getAI(): Promise<AIProvider> {
     cached = createMockProvider();
   } else {
     const { createGeminiProvider } = await import("./gemini");
-    cached = createGeminiProvider(process.env.GEMINI_API_KEY!);
+    cached = createGeminiProvider(cleanKey(process.env.GEMINI_API_KEY!));
   }
   return cached;
 }
