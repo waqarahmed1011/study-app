@@ -12,7 +12,11 @@ export default function SettingsPage() {
       <SettingsForm
         info={{
           storage: useSupabase ? "Supabase (synced across devices)" : "This server's local file store (single user)",
-          ai: isDemoAI() ? "Demo mode (no GEMINI_API_KEY)" : `Google Gemini (${process.env.GEMINI_MODEL || "gemini-3.8-flash"})`,
+          ai: isDemoAI()
+            ? "Demo mode (no AI key)"
+            : process.env.OPENROUTER_API_KEY
+              ? `OpenRouter (${process.env.OPENROUTER_MODEL || "no model set"})`
+              : `Google Gemini (${process.env.GEMINI_MODEL || "gemini-3.8-flash"})`,
         }}
       />
     </main>

@@ -52,7 +52,13 @@ export function cleanKey(raw: string) {
 export async function getAI(): Promise<AIProvider> {
   if (cached) return cached;
   const forced = process.env.AI_PROVIDER;
-  if (forced === "mock" || (!forced && !process.env.GEMINI_API_KEY)) {
+  const orKey = process.env.OPENROUTER_API_KEY;
+  if (forced !== "mock" && orKey) {
+    const model = process.env.OPENROUTER_MODEL;
+    if (!model) throw new Error("OPENROUTER_MODEL is not set. Copy the model ID from its OpenRouter page.");
+    const { createOpenRouterProvider } = await import("./openrouter");
+    cached = createOpenRouterProvider(cleanKey(orKey), model.trim());
+  } else if (forced === "mock" || (!forced && !process.env.GEMINI_API_KEY)) {
     const { createMockProvider } = await import("./mock");
     cached = createMockProvider();
   } else {
@@ -63,5 +69,6 @@ export async function getAI(): Promise<AIProvider> {
 }
 
 export function isDemoAI() {
-  return process.env.AI_PROVIDER === "mock" || (!process.env.AI_PROVIDER && !process.env.GEMINI_API_KEY);
+  return process.env.AI_PROVIDER === "mock" ||
+    (!process.env.AI_PROVIDER && !process.env.GEMINI_API_KEY && !process.env.OPENROUTER_API_KEY);
 }
